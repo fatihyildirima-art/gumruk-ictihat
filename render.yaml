@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: gumruk-ictihat
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /saglik
+    autoDeploy: true
+    envVars:
+      - key: VERI_REPO
+        value: fatihyildirimpro/gumruk-ictihat-veri
+      - key: HF_TOKEN
+        sync: false
+      - key: ERISIM_ANAHTARI
+        sync: false
