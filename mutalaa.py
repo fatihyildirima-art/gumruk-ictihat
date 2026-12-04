@@ -114,17 +114,19 @@ def alinti(metin, terimler, uzunluk=1100):
         return [p for p in ps if len(p) > 80]
 
     paras = bol_paras(gerekce_bolumu(metin or ""))
-    if terimler and not any(t in ck.norm(p) for p in paras for t in terimler):
+    normlar = [ck.norm(p) for p in paras]
+    if terimler and not any(t in n for n in normlar for t in terimler):
         # Kurul ısrar kararları gerekçeyi Daire kararına gönderir → tüm metinde terim geçen paragraflar
         tum = bol_paras((metin or "")[600:])
-        isabetli = [p for p in tum if any(t in ck.norm(p) for t in terimler)]
+        tum_n = [ck.norm(p) for p in tum]
+        isabetli = [(p, n) for p, n in zip(tum, tum_n) if any(t in n for t in terimler)]
         if isabetli:
-            paras = isabetli
+            paras, normlar = [x[0] for x in isabetli], [x[1] for x in isabetli]
     if not paras:
         return ""
     puan = []
     for i, p in enumerate(paras):
-        n = ck.norm(p)
+        n = normlar[i]
         s = sum(n.count(t) * 3 for t in terimler if t)
         s += sum(1 for g in _GUCLU if g in n)
         s += 1 if i >= len(paras) - 3 else 0           # sondaki paragraflar genelde sonucu bağlar
@@ -344,7 +346,7 @@ def _md(baslik, kurum, sayi, tarih_s, hazirlayan, bolumler, tablo):
 # ---------------------------------------------------------------------------
 # Aday kararlar
 # ---------------------------------------------------------------------------
-def adaylar(con, arayuz_mod, p, n=30):
+def adaylar(con, arayuz_mod, p, n=25):
     """Arama + bağlayıcı kararlar önde; her birine lehine tahmini ve gerekçe alıntısı."""
     q = dict(p)
     q.setdefault("gumruk", "1")
