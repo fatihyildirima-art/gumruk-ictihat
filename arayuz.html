@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#143d59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gümrük İçtihat">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" href="ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gümrük İçtihat Veritabanı — Danıştay 2010–2026</title>
+<style>
+:root{
+  --bg:#f4f2ed; --panel:#ffffff; --ink:#1d2430; --muted:#6b7280; --line:#e3dfd6;
+  --brand:#143d59; --brand2:#1f6f8b; --accent:#b8860b; --mark:#ffe58a;
+  --bozma:#b42318; --onama:#067647; --diger:#6941c6; --iptal:#b54708;
+  --serif: "Georgia","Cambria","Times New Roman",serif;
+  --sans: "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--brand);color:#fff}
+header h1{font:600 16px/1.1 var(--serif);margin:0;letter-spacing:.2px;white-space:nowrap}
+header h1 small{display:block;font:400 11px var(--sans);opacity:.75;margin-top:3px}
+#qwrap{flex:1;display:flex;gap:8px;max-width:900px}
+#q{flex:1;padding:9px 12px;border-radius:8px;border:0;font-size:15px;outline:none}
+input::placeholder{color:#a3a8b3}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+button:hover{filter:brightness(.96)}
+#stat{font-size:12px;opacity:.85;white-space:nowrap}
+main{display:grid;grid-template-columns:270px 420px 1fr;height:calc(100% - 56px)}
+aside{overflow:auto;padding:12px 14px;border-right:1px solid var(--line);background:#faf9f6}
+aside h3{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:16px 0 6px}
+aside h3:first-child{margin-top:2px}
+.row{display:flex;gap:6px;align-items:center}
+.row input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.chk{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:13px;cursor:pointer}
+.chk span.n{margin-left:auto;color:var(--muted);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;user-select:none}
+.chip.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.chip small{opacity:.65;margin-left:3px}
+#hist{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:4px}
+#hist div{flex:1;background:var(--brand2);opacity:.75;border-radius:2px 2px 0 0;min-height:1px;position:relative;cursor:pointer}
+#hist div:hover{opacity:1}
+#histax{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+#list{overflow:auto;border-right:1px solid var(--line);background:var(--panel)}
+#listhead{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;align-items:center;z-index:2;font-size:12.5px}
+#listhead select{font:inherit;padding:3px;border-radius:6px;border:1px solid var(--line)}
+.item{padding:10px 12px;border-bottom:1px solid #eee9df;cursor:pointer}
+.item:hover{background:#fbf8f1}
+.item.sel{background:#eef5f8;border-left:3px solid var(--brand2);padding-left:9px}
+.kunye{font:600 13px var(--serif);color:var(--brand)}
+.kunye .d{color:var(--muted);font:400 12px var(--sans)}
+.snip{font-size:12.5px;color:#374151;margin-top:4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:var(--mark);padding:0 1px;border-radius:2px}
+mark.cur{background:#ff9f1c;outline:2px solid #ff9f1c}
+.tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:4px;background:#f0ede6;color:#4b5563}
+.s{font-size:10.5px;padding:1px 7px;border-radius:4px;color:#fff;font-weight:600}
+.s-Bozma,.s-Israr{background:var(--bozma)} .s-Onama,.s-Düzelterek{background:var(--onama)}
+.s-İptal{background:var(--iptal)} .s-x{background:var(--diger)} .s-Bag{background:#a16207;box-shadow:0 0 0 1px #fde68a inset}
+#pager{display:flex;gap:6px;justify-content:center;padding:12px}
+#reader{overflow:auto;background:var(--panel);position:relative}
+#rbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;z-index:2}
+#rbar .t{font:600 17px var(--serif);color:var(--brand)}
+#rbar .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+#rbar .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#rbar .meta .chip{cursor:pointer}
+#text{padding:22px 34px 80px;font:15.5px/1.72 var(--serif);white-space:pre-wrap;max-width:900px}
+#text .h{font:700 13px var(--sans);letter-spacing:.6px;color:var(--brand);display:inline-block;margin-top:10px}
+#empty{padding:60px 40px;color:var(--muted);max-width:640px}
+#empty code{background:#f0ede6;padding:1px 5px;border-radius:4px}
+#empty table{border-collapse:collapse;margin-top:10px;font-size:13px}
+#empty td{padding:4px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#basket{font-size:12px}
+.err{color:var(--bozma);padding:12px}
+.kbd{font:11px monospace;border:1px solid var(--line);border-bottom-width:2px;padding:0 4px;border-radius:3px;background:#fff}
+@media (max-width:1100px){main{grid-template-columns:230px 340px 1fr}}
+.mob{display:none}
+#geri{display:none}
+/* ---------- iPhone / dar ekran ---------- */
+@media (max-width:820px){
+  html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+  body{font-size:15px}
+  .mob{display:inline-flex}
+  header{flex-wrap:wrap;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;position:relative;z-index:5}
+  header h1{font-size:15px;flex:1}
+  header h1 small{display:none}
+  #stat{order:2;font-size:11px;white-space:normal;text-align:right;line-height:1.3}
+  #fbtn{order:3;align-items:center;gap:6px}
+  #fsay:not(:empty){background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:12px}
+  #qwrap{order:4;flex-basis:100%;max-width:none}
+  #q,input,select{font-size:16px !important}
+  #help{display:none}
+  main{display:block;height:auto;position:absolute;left:0;right:0;bottom:0;top:var(--hh,118px)}
+  #list{height:100%;-webkit-overflow-scrolling:touch;border:0;padding-bottom:env(safe-area-inset-bottom)}
+  .item{padding:12px 14px}
+  .snip{-webkit-line-clamp:3}
+  aside{position:fixed;inset:0;z-index:30;display:none;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 30px);border:0}
+  body.filt aside{display:block}
+  .mhead{position:sticky;top:-10px;background:#faf9f6;padding:8px 0;align-items:center;justify-content:space-between;width:100%;z-index:2;border-bottom:1px solid var(--line)}
+  .chk{padding:6px 0;font-size:15px}
+  .chk input{width:20px;height:20px}
+  .chip{font-size:13px;padding:6px 10px}
+  aside button{padding:9px 13px}
+  #reader{position:fixed;inset:0;z-index:40;display:none;-webkit-overflow-scrolling:touch}
+  body.okur #reader{display:block}
+  #rbar{padding:calc(env(safe-area-inset-top) + 8px) 14px 10px}
+  #rbar .t{font-size:15px}
+  #rbar .acts button{padding:8px 11px}
+  #geri{display:inline-block;margin-bottom:6px;background:var(--brand);color:#fff;border-color:var(--brand)}
+  #text{padding:16px 16px calc(env(safe-area-inset-bottom) + 60px);font-size:17px;line-height:1.65}
+  #empty{padding:24px 18px}
+  #pager button{padding:10px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gümrük İçtihat Veritabanı<small>Danıştay · 2010–2026 · yerel</small></h1>
+  <div id="qwrap">
+    <input id="q" placeholder='ör.  royalti "gümrük kıymeti" -transfer   ·   menşe VEYA EUR.1   ·   YAKIN(lisans ücreti kıymet 20)' autocomplete="off">
+    <button class="pri" id="go">Ara</button>
+    <button class="ghost" id="help" title="Arama sözdizimi">?</button>
+  </div>
+  <button class="ghost mob" id="fbtn">Filtreler<span id="fsay"></span></button>
+  <div id="stat"></div>
+</header>
+<main>
+  <aside>
+    <div class="mob mhead"><b>Filtreler</b><button class="pri" id="fkapat">Sonuçları göster</button></div>
+    <h3>Karar yılı</h3>
+    <div class="row"><input id="y1" type="number" placeholder="2010"> – <input id="y2" type="number" placeholder="2026"></div>
+    <div id="hist"></div><div id="histax"><span id="hx1"></span><span id="hx2"></span></div>
+    <h3>Daire / Kurul</h3><div id="daireler"></div>
+    <h3>Sonuç</h3><div id="sonuclar"></div>
+    <h3>Konu etiketi</h3><div class="chips" id="konular"></div>
+    <h3>Kanun maddesi</h3>
+    <div class="row"><input id="madde" placeholder="4458/234  ·  4458  ·  3065/16"></div>
+    <div class="chips" id="maddeler" style="margin-top:6px"></div>
+    <h3>Diğer</h3>
+    <label class="chk"><input type="checkbox" id="kesin"> Yalnız “kesin olarak” verilen kararlar</label>
+    <label class="chk"><input type="checkbox" id="gumruk" checked> Gümrükle ilgili olmayanları gizle</label>
+    <div class="row" style="margin-top:6px"><input id="esas" placeholder="Esas/Karar no ara (2021/345)"></div>
+    <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
+      <button id="temizle">Filtreleri temizle</button>
+      <button id="csv">CSV indir</button>
+    </div>
+    <h3>Analiz sepeti</h3>
+    <div id="basket"></div>
+  </aside>
+  <section id="list">
+    <div id="listhead">
+      <span id="cnt">—</span>
+      <span style="margin-left:auto">Sırala</span>
+      <select id="sira"><option value="alaka">Alaka</option><option value="yeni">Yeni → eski</option><option value="eski">Eski → yeni</option><option value="daire">Daire</option></select>
+    </div>
+    <div id="items"></div>
+    <div id="pager"></div>
+  </section>
+  <section id="reader">
+    <div id="empty"></div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const TR={"İ":"i","I":"i","ı":"i","Ş":"s","ş":"s","Ğ":"g","ğ":"g","Ü":"u","ü":"u","Ö":"o","ö":"o","Ç":"c","ç":"c","Â":"a","â":"a","Î":"i","î":"i","Û":"u","û":"u","’":"'","‘":"'","“":'"',"”":'"',"\u00a0":" "};
+function norm(s){let o="";for(const ch of s){let m=TR[ch];if(m===undefined){const l=ch.toLowerCase();m=l.length===1?l:ch}o+=m}return o}
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const trTarih=iso=>iso?iso.split("-").reverse().join("."):"";
+const st={daire:new Set(),sonuc:new Set(),konu:new Set(),s:1,sel:null,last:null,terimler:[]};
+let basket=JSON.parse(localStorage.getItem("gi_sepet")||"[]");
+function sCls(s){if(!s)return"s-x";if(s==="İçtihadı Birleştirme Kararı"||s.startsWith("Aykırılık Giderme"))return"s-Bag";if(s==="Israr Kararının Onanması")return"s-Onama";const w=s.split(" ")[0];return["Bozma","Onama","Düzelterek","İptal","Israr"].includes(w)?"s-"+w:"s-x"}
+
+function params(){
+  const p=new URLSearchParams();
+  p.set("q",$("#q").value);
+  if($("#y1").value)p.set("y1",$("#y1").value);
+  if($("#y2").value)p.set("y2",$("#y2").value);
+  if(st.daire.size)p.set("daire",[...st.daire].join("|"));
+  if(st.sonuc.size)p.set("sonuc",[...st.sonuc].join("|"));
+  if(st.konu.size)p.set("konu",[...st.konu].join("|"));
+  if($("#madde").value.trim())p.set("madde",$("#madde").value.trim());
+  if($("#kesin").checked)p.set("kesin","1");
+  if($("#gumruk").checked)p.set("gumruk","1");
+  if($("#esas").value.trim())p.set("esas",$("#esas").value.trim());
+  p.set("sira",$("#sira").value);p.set("s",st.s);
+  return p;
+}
+async function j(u){const r=await fetch(u);return r.json()}
+
+async function loadMeta(){
+  const m=await j("api/meta");st.meta=m;
+  const sg=m.son_guncelleme;
+  $("#stat").innerHTML=`${m.toplam.toLocaleString("tr-TR")} karar`+(m.bekleyen?` · ${m.bekleyen.toLocaleString("tr-TR")} metin bekliyor`:"")+
+    (sg?`<br><span style="opacity:.75" title="Haftalık otomatik güncelleme">Son güncelleme: ${new Date(sg.son_basarili).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"})} · +${sg.eklenen} karar</span>`:"");
+  if(m.yillar){$("#y1").placeholder=m.yillar[0]||2010;$("#y2").placeholder=m.yillar[1]||2026}
+  $("#daireler").innerHTML=m.daireler.map(([d,n])=>`<label class="chk"><input type="checkbox" data-k="daire" value="${esc(d)}"> ${esc(d||"—")}<span class="n">${n}</span></label>`).join("");
+  $("#sonuclar").innerHTML=m.sonuclar.map(([d,n])=>`<label class="chk"><input type="checkbox" data-k="sonuc" value="${esc(d)}"> <span class="s ${sCls(d)}">${esc(d)}</span><span class="n">${n}</span></label>`).join("");
+  $("#konular").innerHTML=m.konular.map(([d,n])=>`<span class="chip" data-konu="${esc(d)}">${esc(d)}<small>${n}</small></span>`).join("");
+  $("#maddeler").innerHTML=m.maddeler.slice(0,24).map(([d,n])=>`<span class="chip" data-madde="${esc(d)}" title="${esc(m.madde_adlari[d.split('/')[0]]||'')}">${esc(d)}<small>${n}</small></span>`).join("");
+  document.querySelectorAll("aside input[type=checkbox][data-k]").forEach(c=>c.onchange=()=>{const s=st[c.dataset.k];c.checked?s.add(c.value):s.delete(c.value);st.s=1;search()});
+  document.querySelectorAll("[data-konu]").forEach(c=>c.onclick=()=>{const v=c.dataset.konu;st.konu.has(v)?st.konu.delete(v):st.konu.add(v);c.classList.toggle("on");st.s=1;search()});
+  document.querySelectorAll("[data-madde]").forEach(c=>c.onclick=()=>{$("#madde").value=c.dataset.madde;st.s=1;search()});
+  if(!m.toplam) showEmpty(true); else showEmpty(false);
+}
+
+function showEmpty(noData){
+  $("#reader").innerHTML=`<div id="empty">${noData?`<h2 style="font-family:var(--serif);color:var(--brand)">Veritabanı henüz boş</h2>
+  <p>Kararları toplamak için bu klasörde bir komut penceresi açıp şunu çalıştırın:</p>
+  <p><code>python danistay_topla.py test</code> → bağlantıyı dener<br><code>python danistay_topla.py hepsi</code> → tüm matrisi tarar ve metinleri indirir</p>
+  <p>Elinizdeki PDF/Word/TXT kararlar için: <code>python danistay_topla.py ice-aktar "C:\\Kararlar"</code></p>`:
+  `<h2 style="font-family:var(--serif);color:var(--brand)">Okumak için soldan bir karar seçin</h2>`}
+  <table>
+  <tr><td><b>kıymet royalti</b></td><td>iki kelime de geçsin (VE)</td></tr>
+  <tr><td><b>"bağlayıcı tarife bilgisi"</b></td><td>tam ifade</td></tr>
+  <tr><td><b>EUR.1 VEYA "A.TR"</b></td><td>herhangi biri</td></tr>
+  <tr><td><b>-transfer</b></td><td>bu kelime geçmesin</td></tr>
+  <tr><td><b>kıymet*</b></td><td>kıymeti, kıymetinin… (önek)</td></tr>
+  <tr><td><b>YAKIN(royalti lisans 10)</b></td><td>en fazla 10 kelime arayla</td></tr>
+  </table>
+  <p style="margin-top:14px">Aramada büyük/küçük harf ve Türkçe karakter fark etmez (gumruk = gümrük).<br>
+  Kısayollar: <span class="kbd">↓</span>/<span class="kbd">↑</span> önceki/sonraki karar · <span class="kbd">n</span>/<span class="kbd">p</span> metinde sonraki/önceki eşleşme · <span class="kbd">/</span> arama kutusu</p></div>`;
+}
+
+async function search(){
+  const p=params();
+  $("#items").innerHTML='<div style="padding:14px;color:#888">Aranıyor…</div>';
+  const r=await j("api/ara?"+p);
+  if(r.hata){$("#items").innerHTML=`<div class="err">${esc(r.hata)}</div>`;return}
+  st.last=r;st.terimler=r.terimler;
+  $("#cnt").innerHTML=`<b>${r.toplam.toLocaleString("tr-TR")}</b> karar`;
+  $("#items").innerHTML=r.sonuclar.map(x=>`<div class="item ${st.sel==x.id?"sel":""}" data-id="${x.id}">
+    <div class="kunye">${esc(x.daire)} <span class="d">E. ${esc(x.esas_no)} · K. ${esc(x.karar_no)} · ${trTarih(x.karar_tarihi)}</span></div>
+    <div class="snip">${x.parca}</div>
+    <div class="tags"><span class="s ${sCls(x.sonuc)}">${esc(x.sonuc)}</span>${x.kesinlik==="Kesin"?'<span class="tag">kesin</span>':""}
+    ${x.maddeler.slice(0,5).map(m=>`<span class="tag">${esc(m)}</span>`).join("")}
+    ${[...new Set([...x.konu])].slice(0,2).map(k=>`<span class="tag" style="background:#e8f1f5">${esc(k)}</span>`).join("")}</div></div>`).join("")||'<div style="padding:14px;color:#888">Sonuç yok.</div>';
+  document.querySelectorAll(".item").forEach(e=>e.onclick=()=>openK(+e.dataset.id));
+  const pages=Math.ceil(r.toplam/r.n);
+  $("#pager").innerHTML=pages>1?`<button ${r.sayfa<=1?"disabled":""} id="pp">‹</button><span style="padding:6px">${r.sayfa} / ${pages}</span><button ${r.sayfa>=pages?"disabled":""} id="pn">›</button>`:"";
+  if($("#pp"))$("#pp").onclick=()=>{st.s--;search();$("#list").scrollTop=0};
+  if($("#pn"))$("#pn").onclick=()=>{st.s++;search();$("#list").scrollTop=0};
+  drawHist(r.dagilim.yil);
+  if(typeof fsay==="function")fsay();
+}
+
+function drawHist(rows){
+  rows=rows.filter(r=>r[0]);if(!rows.length){$("#hist").innerHTML="";return}
+  const y1=rows[0][0],y2=rows[rows.length-1][0],mp=Object.fromEntries(rows),mx=Math.max(...rows.map(r=>r[1]));
+  let h="";for(let y=y1;y<=y2;y++){const v=mp[y]||0;h+=`<div title="${y}: ${v}" data-y="${y}" style="height:${v?Math.max(4,v/mx*100):0}%"></div>`}
+  $("#hist").innerHTML=h;$("#hx1").textContent=y1;$("#hx2").textContent=y2;
+  document.querySelectorAll("#hist div").forEach(d=>d.onclick=()=>{$("#y1").value=$("#y2").value=d.dataset.y;st.s=1;search()});
+}
+
+function highlight(text,terms){
+  const n=norm(text),flag=new Uint8Array(text.length);
+  for(const t of terms){if(!t)continue;let i=0;while((i=n.indexOf(t,i))!==-1){flag.fill(1,i,i+t.length);i+=t.length}}
+  let out="",open=false;
+  for(let i=0;i<text.length;i++){if(flag[i]&&!open){out+="<mark>";open=true}if(!flag[i]&&open){out+="</mark>";open=false}out+=esc(text[i])}
+  if(open)out+="</mark>";
+  return out.replace(/^(\s*)((?:[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ .'’()-]{3,60})\s?:)/gm,'$1<span class="h">$2</span>');
+}
+
+async function openK(id){
+  st.sel=id;document.querySelectorAll(".item").forEach(e=>e.classList.toggle("sel",+e.dataset.id===id));
+  const k=await j("api/karar?id="+id);if(k.hata)return;
+  st.cur=k;const inB=basket.some(b=>b.id===id);
+  const atif=`Danıştay ${k.daire}, E. ${k.esas_no}, K. ${k.karar_no}, T. ${trTarih(k.karar_tarihi)}`;
+  $("#reader").innerHTML=`<div id="rbar"><button id="geri">‹ Sonuçlar</button><div class="t">${esc(atif)}</div>
+   <div class="meta"><span class="s ${sCls(k.sonuc)}">${esc(k.sonuc)}</span><span class="tag">${esc(k.kesinlik)}</span>${k.oy?`<span class="tag">${esc(k.oy)}</span>`:""}
+   ${k.kanun_maddeleri.map(m=>`<span class="chip" data-mf="${esc(m)}" title="${esc(k.madde_adlari[m]||"")}">${esc(m)}</span>`).join("")}</div>
+   <div class="meta">${[...new Set([...k.konu_etiketleri,...k.sorgu_etiketleri])].map(t=>`<span class="tag" style="background:#e8f1f5">${esc(t)}</span>`).join("")}</div>
+   <div class="acts"><button id="cpA">Atıf kopyala</button><button id="cpT">Metni kopyala</button>
+   <button id="bsk">${inB?"Sepetten çıkar":"＋ Analiz sepetine ekle"}</button><button id="hk">Hükme git</button>
+   <span id="hits" style="margin-left:auto;font-size:12px;color:#666"></span><button id="hp">‹</button><button id="hn">›</button></div></div>
+   <div id="text">${highlight(k.metin||"",st.terimler)}</div>`;
+  $("#reader").scrollTop=0;
+  if(MOB()&&!document.body.classList.contains("okur")){document.body.classList.add("okur");history.pushState({okur:1},"")}
+  $("#geri").onclick=()=>history.back();
+  $("#cpA").onclick=()=>kopyala(atif,"#cpA");
+  $("#cpT").onclick=()=>kopyala(atif+"\n\n"+k.metin,"#cpT");
+  $("#bsk").onclick=()=>{toggleBasket(k,atif);openK(id)};
+  $("#hk").onclick=()=>{const hs=[...document.querySelectorAll("#text .h")];const t=hs.reverse().find(h=>/KARAR SONUCU|HÜKÜM|SONUÇ/i.test(h.textContent))||null;
+     if(t)t.scrollIntoView({block:"center"});else $("#reader").scrollTop=$("#reader").scrollHeight};
+  document.querySelectorAll("[data-mf]").forEach(c=>c.onclick=()=>{$("#madde").value=c.dataset.mf;st.s=1;if(MOB())history.back();search()});
+  st.hi=-1;const ms=document.querySelectorAll("#text mark");$("#hits").textContent=ms.length?`${ms.length} eşleşme`:"";
+  $("#hn").onclick=()=>hop(1);$("#hp").onclick=()=>hop(-1);if(ms.length)hop(1);
+}
+function hop(d){const ms=[...document.querySelectorAll("#text mark")];if(!ms.length)return;
+  if(st.hi>=0)ms[st.hi].classList.remove("cur");st.hi=(st.hi+d+ms.length)%ms.length;ms[st.hi].classList.add("cur");
+  ms[st.hi].scrollIntoView({block:"center"});$("#hits").textContent=`${st.hi+1} / ${ms.length} eşleşme`}
+
+function toggleBasket(k,atif){const i=basket.findIndex(b=>b.id===k.id);i>=0?basket.splice(i,1):basket.push({id:k.id,atif});
+  localStorage.setItem("gi_sepet",JSON.stringify(basket));drawBasket()}
+function drawBasket(){
+  $("#basket").innerHTML=basket.length?basket.map(b=>`<div style="display:flex;gap:4px;align-items:center;margin:2px 0"><a href="#" data-o="${b.id}" style="flex:1;color:var(--brand)">${esc(b.atif.replace("Danıştay ",""))}</a><span data-x="${b.id}" style="cursor:pointer;color:#999">✕</span></div>`).join("")+
+   `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button id="pk" class="pri">Analiz paketi (.md)</button><button id="pkh">Çevrimdışı okuma (.html)</button><button id="pkx">Boşalt</button></div>
+   <div style="color:var(--muted);margin-top:6px">İndirilen dosyayı Claude'a yükleyin; Gümrük İçtihat Analiz Asistanı künye, emsal tablosu ve dilekçe argümanı üretir.</div>`:
+   '<span style="color:var(--muted)">Okuma ekranından “Analiz sepetine ekle” ile karar seçin.</span>';
+  document.querySelectorAll("[data-o]").forEach(a=>a.onclick=e=>{e.preventDefault();openK(+a.dataset.o)});
+  document.querySelectorAll("[data-x]").forEach(a=>a.onclick=()=>{basket=basket.filter(b=>b.id!=a.dataset.x);localStorage.setItem("gi_sepet",JSON.stringify(basket));drawBasket()});
+  if($("#pk"))$("#pk").onclick=()=>location.href="api/paket?ids="+basket.map(b=>b.id).join(",");
+  if($("#pkh"))$("#pkh").onclick=()=>location.href="api/paket?tur=html&ids="+basket.map(b=>b.id).join(",");
+  if($("#pkx"))$("#pkx").onclick=()=>{basket=[];localStorage.setItem("gi_sepet","[]");drawBasket()};
+}
+
+$("#go").onclick=()=>{st.s=1;search()};
+$("#q").onkeydown=e=>{if(e.key==="Enter"){st.s=1;search()}};
+["#y1","#y2","#madde","#esas"].forEach(s=>$(s).onkeydown=e=>{if(e.key==="Enter"){st.s=1;search()}});
+["#kesin","#gumruk","#sira"].forEach(s=>$(s).onchange=()=>{st.s=1;search()});
+$("#temizle").onclick=()=>{["#q","#y1","#y2","#madde","#esas"].forEach(s=>$(s).value="");$("#kesin").checked=false;
+  st.daire.clear();st.sonuc.clear();st.konu.clear();document.querySelectorAll("aside input[type=checkbox][data-k]").forEach(c=>c.checked=false);
+  document.querySelectorAll("[data-konu]").forEach(c=>c.classList.remove("on"));st.s=1;search()};
+$("#csv").onclick=()=>location.href="api/csv?"+params();
+$("#help").onclick=()=>showEmpty(false);
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;
+  if(e.key==="/"){e.preventDefault();$("#q").focus()}
+  if(e.key==="n")hop(1); if(e.key==="p")hop(-1);
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){const its=[...document.querySelectorAll(".item")];if(!its.length)return;e.preventDefault();
+    let i=its.findIndex(x=>+x.dataset.id===st.sel);i=e.key==="ArrowDown"?Math.min(its.length-1,i+1):Math.max(0,i-1);
+    its[i].scrollIntoView({block:"nearest"});openK(+its[i].dataset.id)}
+});
+function MOB(){return matchMedia("(max-width:820px)").matches}
+function kopyala(t,btn){
+  const ok=()=>{const b=$(btn);if(b){const o=b.textContent;b.textContent="Kopyalandı ✓";setTimeout(()=>b.textContent=o,1400)}};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok);return}
+  const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="-1000px";
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand("copy");ok()}catch(e){}ta.remove()}
+function hh(){document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px")}
+function fsay(){const n=st.daire.size+st.sonuc.size+st.konu.size+($("#y1").value||$("#y2").value?1:0)+($("#madde").value.trim()?1:0)+($("#kesin").checked?1:0)+($("#esas").value.trim()?1:0);$("#fsay").textContent=n||""}
+$("#fbtn").onclick=()=>{document.body.classList.add("filt");history.pushState({filt:1},"")};
+$("#fkapat").onclick=()=>history.back();
+window.addEventListener("popstate",()=>{document.body.classList.remove("okur","filt");fsay()});
+window.addEventListener("resize",hh);
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&MOB())$("#q").blur()});
+loadMeta().then(()=>{drawBasket();hh();search()});
+</script>
+</body>
+</html>
