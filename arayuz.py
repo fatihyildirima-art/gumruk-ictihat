@@ -50,10 +50,47 @@ except Exception:
     pass
 
 
+class _Baglanti:
+    """Tek, kalıcı okuma bağlantısı: SQLite önbelleği istekler arasında korunur (yavaş bulut sunucusunda
+    her istekte yeniden açmak aramaları çok yavaşlatıyordu). close() bilerek etkisizdir."""
+
+    def __init__(self, con):
+        self._con = con
+
+    def __getattr__(self, ad):
+        return getattr(self._con, ad)
+
+    def close(self):
+        pass
+
+
+_BAG = {"con": None, "imza": None}
+_BAG_KILIT = threading.Lock()
+
+
 def baglan():
-    con = sqlite3.connect(DB, timeout=30, check_same_thread=False)
-    con.row_factory = sqlite3.Row
-    return con
+    try:
+        st_ = os.stat(DB)
+        imza = (DB, st_.st_ino, st_.st_mtime_ns)
+    except OSError:
+        imza = (DB, None, None)
+    with _BAG_KILIT:
+        if _BAG["con"] is None or _BAG["imza"] != imza:    # ilk kullanım ya da veritabanı dosyası değişti
+            eski = _BAG["con"]
+            con = sqlite3.connect(DB, timeout=30, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+            for pr in ("PRAGMA cache_size=-32768", "PRAGMA mmap_size=134217728", "PRAGMA temp_store=MEMORY"):
+                try:
+                    con.execute(pr)
+                except sqlite3.Error:
+                    pass
+            _BAG["con"], _BAG["imza"] = con, imza
+            if eski is not None:
+                try:
+                    eski.close()
+                except sqlite3.Error:
+                    pass
+        return _Baglanti(_BAG["con"])
 
 
 def _liste(v):
@@ -168,14 +205,15 @@ def ara(p):
     sayfa = max(1, int(p.get("s") or 1))
     n = min(200, int(p.get("n") or 40))
     base = f"FROM kararlar k{join} WHERE {where}"
-    try:
-        toplam = con.execute(f"SELECT count(*) {base}", args).fetchone()[0]
+    try:   # toplam ve yıl dağılımı tek geçişte (FTS sorgusu bir kez çalışır)
+        yil_dag = [list(x) for x in con.execute(f"SELECT k.yil, count(*) {base} GROUP BY 1 ORDER BY 1", args)]
     except sqlite3.OperationalError as e:
         return {"hata": f"Sorgu anlaşılamadı: {e}"}
+    toplam = sum(x[1] for x in yil_dag)
     rows = con.execute(
         f"SELECT k.id,k.daire,k.esas_no,k.karar_no,k.karar_tarihi,k.sonuc,k.kesinlik,k.oy,k.konu_etiketleri,"
-        f"k.sorgu_etiketleri,k.kanun_maddeleri,k.ozet,k.metin,k.metin_norm {base} ORDER BY {order} "
-        f"LIMIT ? OFFSET ?", args + [n, (sayfa - 1) * n]).fetchall()
+        f"k.sorgu_etiketleri,k.kanun_maddeleri,k.metin {base} ORDER BY {order} "
+        f"LIMIT ? OFFSET ?", args + [n, (sayfa - 1) * n]).fetchall() if toplam else []
     terimler = ck.vurgu_terimleri(p.get("q")) + ck.vurgu_terimleri(p.get("veya"))
     out = []
     for r in rows:
@@ -185,14 +223,11 @@ def ara(p):
             "konu": json.loads(r["konu_etiketleri"] or "[]"),
             "sorgu": json.loads(r["sorgu_etiketleri"] or "[]"),
             "maddeler": json.loads(r["kanun_maddeleri"] or "[]")[:12],
-            "parca": parca(r["metin"] or "", r["metin_norm"] or "", terimler),
+            "parca": parca(r["metin"] or "", ck.norm(r["metin"] or ""), terimler),
         })
-    dag = {}
-    for alan in ("yil", "sonuc", "daire"):
-        dag[alan] = [list(x) for x in con.execute(
-            f"SELECT k.{alan}, count(*) {base} GROUP BY 1 ORDER BY 1", args).fetchall()]
     con.close()
-    return {"toplam": toplam, "sayfa": sayfa, "n": n, "sonuclar": out, "dagilim": dag, "terimler": terimler}
+    return {"toplam": toplam, "sayfa": sayfa, "n": n, "sonuclar": out, "dagilim": {"yil": yil_dag},
+            "terimler": terimler}
 
 
 def karar(i):
@@ -217,8 +252,14 @@ def _son_guncelleme():
         return None
 
 
+_META = {"imza": None, "veri": None}
+
+
 def meta():
     con = baglan()
+    imza = (_BAG["imza"], _son_guncelleme())
+    if _META["imza"] == imza:                      # tüm tabloyu taramak yavaş; dosya değişmedikçe önbellekten
+        return _META["veri"]
     q = lambda s: [list(x) for x in con.execute(s).fetchall()]  # noqa: E731
     w = "WHERE metin_durumu='tamam'"
     maddeler = {}
@@ -249,6 +290,7 @@ def meta():
         "bu_yil": con.execute(f"SELECT count(*) FROM kararlar {w} AND yil=(SELECT max(yil) FROM kararlar {w})").fetchone()[0],
     }
     con.close()
+    _META["imza"], _META["veri"] = imza, res
     return res
 
 
