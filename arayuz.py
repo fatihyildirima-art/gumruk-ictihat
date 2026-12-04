@@ -39,6 +39,7 @@ from urllib.parse import parse_qs, urlparse, quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cekirdek as ck  # noqa: E402
+import mutalaa as mt  # noqa: E402
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(KLASOR, "gumruk_ictihat.db")
@@ -64,6 +65,11 @@ def kosullar(p):
     where, args = ["k.metin_durumu='tamam'"], []
     q = (p.get("q") or "").strip()
     fts = ck.fts_sorgusu(q)
+    veya = [ck.fts_sorgusu(w) for w in re.findall(r'"[^"]+"|\S+', p.get("veya") or "")]
+    veya = [v for v in veya if v and not v.startswith("NOT")]
+    if veya:
+        v = "(" + " OR ".join(veya) + ")"
+        fts = f"({fts}) AND {v}" if fts else v
     join = ""
     if fts:
         join = " JOIN kararlar_fts ON kararlar_fts.rowid=k.id AND kararlar_fts MATCH ?"
@@ -91,6 +97,15 @@ def kosullar(p):
         else:
             where.append("(k.kanun_maddeleri LIKE ? OR k.kanun_maddeleri LIKE ?)")
             args += [f'%"{m}/%', f'%"{m}"%']
+    if p.get("t1"):
+        where.append("k.karar_tarihi>=?"); args.append(p["t1"])
+    if p.get("t2"):
+        where.append("k.karar_tarihi<=?"); args.append(p["t2"])
+    o = _liste(p.get("oy"))
+    if o:
+        where.append("k.oy IN (%s)" % ",".join("?" * len(o))); args += o
+    if p.get("baglayici") == "1":
+        where.append("k.sonuc IN ('İçtihadı Birleştirme Kararı','Aykırılık Giderme (Bağlayıcı)')")
     if p.get("kesin") == "1":
         where.append("k.kesinlik='Kesin'")
     if p.get("gumruk") == "1":
@@ -161,7 +176,7 @@ def ara(p):
         f"SELECT k.id,k.daire,k.esas_no,k.karar_no,k.karar_tarihi,k.sonuc,k.kesinlik,k.oy,k.konu_etiketleri,"
         f"k.sorgu_etiketleri,k.kanun_maddeleri,k.ozet,k.metin,k.metin_norm {base} ORDER BY {order} "
         f"LIMIT ? OFFSET ?", args + [n, (sayfa - 1) * n]).fetchall()
-    terimler = ck.vurgu_terimleri(p.get("q"))
+    terimler = ck.vurgu_terimleri(p.get("q")) + ck.vurgu_terimleri(p.get("veya"))
     out = []
     for r in rows:
         out.append({
@@ -177,8 +192,7 @@ def ara(p):
         dag[alan] = [list(x) for x in con.execute(
             f"SELECT k.{alan}, count(*) {base} GROUP BY 1 ORDER BY 1", args).fetchall()]
     con.close()
-    return {"toplam": toplam, "sayfa": sayfa, "n": n, "sonuclar": out, "dagilim": dag, "terimler": terimler,
-            "fts": ck.fts_sorgusu(p.get("q"))}
+    return {"toplam": toplam, "sayfa": sayfa, "n": n, "sonuclar": out, "dagilim": dag, "terimler": terimler}
 
 
 def karar(i):
@@ -225,6 +239,14 @@ def meta():
         "maddeler": sorted(maddeler.items(), key=lambda x: -x[1])[:40],
         "madde_adlari": ck.KANUN_ADLARI,
         "son_guncelleme": _son_guncelleme(),
+        "oylar": q(f"SELECT oy, count(*) FROM kararlar {w} AND oy<>'' GROUP BY 1 ORDER BY 2 DESC"),
+        "baglayici": con.execute(f"SELECT count(*) FROM kararlar {w} AND sonuc IN "
+                                 "('İçtihadı Birleştirme Kararı','Aykırılık Giderme (Bağlayıcı)')").fetchone()[0],
+        "son_kararlar": [dict(id=r[0], daire=r[1], esas_no=r[2], karar_no=r[3], karar_tarihi=r[4], sonuc=r[5],
+                              konu=json.loads(r[6] or "[]")) for r in con.execute(
+            f"SELECT id,daire,esas_no,karar_no,karar_tarihi,sonuc,konu_etiketleri FROM kararlar {w} "
+            "AND gumruk_skoru>=2 ORDER BY karar_tarihi DESC LIMIT 8")],
+        "bu_yil": con.execute(f"SELECT count(*) FROM kararlar {w} AND yil=(SELECT max(yil) FROM kararlar {w})").fetchone()[0],
     }
     con.close()
     return res
@@ -428,27 +450,54 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             return False
 
-    def do_GET(self):
-        u = urlparse(self.path)
-        yol = u.path
-        p = {k: v[-1] for k, v in parse_qs(u.query).items()}
-        if yol == "/saglik":                       # platform sağlık kontrolü (anahtarsız)
-            return self._gonder("ok", "text/plain; charset=utf-8")
+    def _yol(self, yol):
+        """Erişim denetimi → (iç yol, taban) ya da None (yanıt gönderildi)."""
         # Erişim: bu bilgisayardan serbest; başka cihazdan yalnız /u/<anahtar>/ altından
         onek = f"/u/{anahtar()}"
         if yol == onek:
             self.send_response(301)
             self.send_header("Location", onek + "/")
             self.end_headers()
-            return
+            return None
         if yol.startswith(onek + "/"):
-            yol = yol[len(onek):]
-            taban = onek + "/"
-        elif self._yerel():
-            taban = "/"
-        else:
-            return self._gonder("<h3>Erişim anahtarı gerekli.</h3><p>Bilgisayardaki bağlantı sayfasındaki QR kodunu kullanın.</p>",
-                                "text/html; charset=utf-8", kod=403)
+            return yol[len(onek):], onek + "/"
+        if self._yerel():
+            return yol, "/"
+        self._gonder("<h3>Erişim anahtarı gerekli.</h3><p>Bilgisayardaki bağlantı sayfasındaki QR kodunu kullanın.</p>",
+                     "text/html; charset=utf-8", kod=403)
+        return None
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        r = self._yol(u.path)
+        if r is None:
+            return
+        yol, _ = r
+        if HAZIR_FN and not HAZIR_FN():
+            return self._gonder({"hata": "Veritabanı hazırlanıyor, birkaç saniye sonra yeniden deneyin."}, kod=503)
+        try:
+            n = min(int(self.headers.get("Content-Length") or 0), 2_000_000)
+            veri = json.loads(self.rfile.read(n) or b"{}")
+            if yol == "/api/mutalaa":
+                con = baglan()
+                try:
+                    return self._gonder(mt.uret(con, veri))
+                finally:
+                    con.close()
+            self.send_error(404)
+        except Exception as e:  # noqa: BLE001
+            self._gonder({"hata": str(e)})
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        yol = u.path
+        p = {k: v[-1] for k, v in parse_qs(u.query).items()}
+        if yol == "/saglik":                       # platform sağlık kontrolü (anahtarsız)
+            return self._gonder("ok", "text/plain; charset=utf-8")
+        r = self._yol(yol)
+        if r is None:
+            return
+        yol, taban = r
         if HAZIR_FN and not HAZIR_FN() and not yol.endswith(".png") and yol not in ("/qr.js", "/manifest.webmanifest"):
             if yol.startswith("/api/"):
                 return self._gonder({"hata": "Veritabanı hazırlanıyor, birkaç saniye sonra yeniden deneyin."}, kod=503)
@@ -478,6 +527,12 @@ class H(BaseHTTPRequestHandler):
                 return self._gonder(meta())
             if yol == "/api/ara":
                 return self._gonder(ara(p))
+            if yol == "/api/aday":
+                con = baglan()
+                try:
+                    return self._gonder(mt.adaylar(con, sys.modules[__name__], p))
+                finally:
+                    con.close()
             if yol == "/api/karar":
                 return self._gonder(karar(p.get("id", 0)))
             if yol == "/api/csv":
