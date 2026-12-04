@@ -1,0 +1,299 @@
+{
+  "_aciklama": "Her grup için 'sorgular' listesindeki her satır ayrı bir sorgudur. Bir satırdaki ifadelerin TAMAMI karar metninde geçmelidir (andKelimeler). Daireler listesindeki her daire için ayrı ayrı ve 01.01.2010-31.12.2026 aralığında taranır. Yeni satır ekleyip betiği yeniden çalıştırmanız yeterlidir; daha önce toplanan kararlar tekrar indirilmez.",
+  "tarih_baslangic": "2010-01-01",
+  "tarih_bitis": "2026-12-31",
+  "varsayilan_daireler": [
+    "7. Daire",
+    "Vergi Dava Daireleri Kurulu"
+  ],
+  "gruplar": [
+    {
+      "etiket": "Ek Tahakkuk & Para Cezaları",
+      "sorgular": [
+        [
+          "4458 sayılı",
+          "ek tahakkuk"
+        ],
+        [
+          "234. maddesi",
+          "üç kat"
+        ],
+        [
+          "235. maddesi",
+          "gümrük"
+        ],
+        [
+          "usulsüzlük cezası",
+          "241"
+        ],
+        [
+          "gümrük vergileri",
+          "para cezası"
+        ],
+        [
+          "238. maddesi",
+          "gümrük"
+        ]
+      ]
+    },
+    {
+      "etiket": "GTİP / Tarife Sınıflandırması",
+      "sorgular": [
+        [
+          "tarife pozisyonu",
+          "gümrük"
+        ],
+        [
+          "GTİP",
+          "ek tahakkuk"
+        ],
+        [
+          "Bağlayıcı Tarife Bilgisi"
+        ],
+        [
+          "kimyahane",
+          "tahlil"
+        ],
+        [
+          "gümrük tarife cetveli"
+        ],
+        [
+          "armonize sistem",
+          "izahname"
+        ]
+      ]
+    },
+    {
+      "etiket": "Gümrük Kıymeti & Royalti",
+      "sorgular": [
+        [
+          "gümrük kıymeti",
+          "royalti"
+        ],
+        [
+          "lisans ücreti",
+          "4458"
+        ],
+        [
+          "yurt dışı gider",
+          "gümrük"
+        ],
+        [
+          "emsal kıymet",
+          "satış bedeli"
+        ],
+        [
+          "gümrük kıymeti",
+          "27. madde"
+        ],
+        [
+          "gümrük kıymeti",
+          "transfer fiyatlandırması"
+        ],
+        [
+          "gümrük kıymeti",
+          "ilişkili kişi"
+        ]
+      ]
+    },
+    {
+      "etiket": "Menşe, EUR.1 ve A.TR",
+      "sorgular": [
+        [
+          "menşe şahadetnamesi",
+          "gümrük"
+        ],
+        [
+          "EUR.1",
+          "sonradan kontrol"
+        ],
+        [
+          "A.TR",
+          "tercihli tarife"
+        ],
+        [
+          "menşe ispat belgesi"
+        ],
+        [
+          "dolaşım belgesi",
+          "gümrük"
+        ],
+        [
+          "tercihli menşe",
+          "gümrük"
+        ]
+      ]
+    },
+    {
+      "etiket": "Ekonomik Etkili Rejimler",
+      "sorgular": [
+        [
+          "dahilde işleme",
+          "müeyyide"
+        ],
+        [
+          "dahilde işleme izin belgesi"
+        ],
+        [
+          "dahilde işleme",
+          "gümrük"
+        ],
+        [
+          "antrepo",
+          "noksanlık"
+        ],
+        [
+          "antrepo rejimi"
+        ],
+        [
+          "transit rejimi",
+          "4458"
+        ],
+        [
+          "geçici ithalat",
+          "gümrük"
+        ],
+        [
+          "hariçte işleme",
+          "gümrük"
+        ]
+      ]
+    },
+    {
+      "etiket": "Ticaret Politikası Önlemleri",
+      "sorgular": [
+        [
+          "gözetim belgesi",
+          "gümrük kıymeti"
+        ],
+        [
+          "dampinge karşı vergi"
+        ],
+        [
+          "ilave gümrük vergisi"
+        ],
+        [
+          "ek mali yükümlülük"
+        ],
+        [
+          "korunma önlemi",
+          "gümrük"
+        ],
+        [
+          "3577 sayılı",
+          "gümrük"
+        ],
+        [
+          "2976 sayılı",
+          "gümrük"
+        ],
+        [
+          "telafi edici vergi"
+        ]
+      ]
+    },
+    {
+      "etiket": "İtiraz, Uzlaşma, Geri Verme",
+      "sorgular": [
+        [
+          "geri verme",
+          "211. maddesi"
+        ],
+        [
+          "gümrük",
+          "uzlaşma"
+        ],
+        [
+          "242. maddesi",
+          "itiraz"
+        ],
+        [
+          "zamanaşımı",
+          "197. maddesi"
+        ],
+        [
+          "kaldırma",
+          "212. maddesi",
+          "gümrük"
+        ],
+        [
+          "244. maddesi",
+          "gümrük"
+        ]
+      ]
+    },
+    {
+      "etiket": "İthalde KDV / ÖTV & Kaçakçılık",
+      "sorgular": [
+        [
+          "ithalde alınan katma değer vergisi"
+        ],
+        [
+          "gümrük",
+          "özel tüketim vergisi",
+          "ithal"
+        ],
+        [
+          "5607 sayılı",
+          "gümrük"
+        ],
+        [
+          "kaçakçılık",
+          "gümrük vergileri"
+        ],
+        [
+          "ithalde KDV",
+          "gümrük"
+        ]
+      ]
+    },
+    {
+      "etiket": "Genel Gümrük (geniş tarama)",
+      "daireler": [
+        "7. Daire",
+        "Vergi Dava Daireleri Kurulu"
+      ],
+      "sorgular": [
+        [
+          "gümrük"
+        ],
+        [
+          "4458 sayılı Gümrük Kanunu"
+        ],
+        [
+          "gümrük müdürlüğü",
+          "ithalat"
+        ],
+        [
+          "gümrük beyannamesi"
+        ]
+      ]
+    },
+    {
+      "etiket": "Düzenleyici İşlem / İdari Dava (10. Daire, İDDK)",
+      "daireler": [
+        "10. Daire",
+        "İdare Dava Daireleri Kurulu"
+      ],
+      "sorgular": [
+        [
+          "4458 sayılı Gümrük Kanunu"
+        ],
+        [
+          "Ticaret Bakanlığı",
+          "gümrük",
+          "yönetmelik"
+        ],
+        [
+          "ithalat rejimi kararı"
+        ],
+        [
+          "gümrük müşaviri"
+        ],
+        [
+          "dahilde işleme rejimi tebliği"
+        ]
+      ]
+    }
+  ]
+}
